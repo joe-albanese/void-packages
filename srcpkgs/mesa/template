@@ -1,6 +1,6 @@
 # Template file for 'mesa'
 pkgname=mesa
-version=26.2.8
+version=26.3.1
 revision=1
 build_style=meson
 build_helper="qemu"
@@ -25,7 +25,37 @@ license="MIT, LGPL-2.1-or-later"
 homepage="https://www.mesa3d.org/"
 changelog="https://docs.mesa3d.org/relnotes.html"
 distfiles="https://mesa3d.org/archive/mesa-${version}.tar.xz"
-checksum=58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf
+checksum="4e4e438eac7b840a9383988cbb7c08dad8041da544b9319fc26d319fa7348961
+ 1b8e56985ec62d17e9c1001dc89c88ecd7dc08e47eba5ec7c29c7b5eeecde967
+ baf1de4339761588bc0619e3cbc0120ee582ebb74b53b4efbf79117bd2da40fd
+ 5443807d6dff69373d433ab9ef5378ad8df50ca6298caf15de6e52e24aaf54d5
+ cea14ef9355e3beab063703aa9dab15afd25f0667c341310c1e5274bb1d0da18
+ 7dfda62a12f55daeae5015f81b0baea145391cb4520f86c248fc615d72640d12
+ 168fb715dda47215e360912c096649d23d58bf392ac62f73919e831745e40f26
+ 52ff2c0fe9bc6cb6b14a0592c2ff4fa9ceb83eea9db979b0487cd054946a2b8f
+ 13dc2df351e3202783a1fe0d44375f7295ffb4049267b0f3018346dc122a1d94
+ 692fcb63b64b1758029e0a96ee63e049ce8c5948587f2f7208df04625e5f6b56
+ de3145af08024dea9fa9914f381a17b8fc6034dfb00f3a84013f7ff43f29ed4c
+ 198db74531d58c70a361c42201efde7e2591e976d518caf7662a47dc5720e7b6
+ d725d9cfd79e87dccc9341a2ef39d1b6f6353d68c4b33c177febbe1a402c97c5
+ db7d01726be8ab66ab32f9df467ae8b1148906685bbe75c82d1e65d7f5b3f841
+ 7f9f832470494906d1fca5329f8ab5791cc60beb230c74815dff541cbd2b5ca0
+ 5e719e8df665df0d1c8fbfd238015744736151d4445ec0836b8e628aae103b77
+ 291ec9ab5efd934aaf503a6466c5d5251535d108ee747472c3977cc5acc868ef
+ 1ad5e011230cad274d0532460c5ab69828ea47ae75681b42a841663efffaf794
+ 6c20b6793b5c2fa6553b250154b78d6d0db37e72700ae35fad9387a46f487c97
+ 357703d41365b4b27c590e3ed91eabb1b663f07c4c084095e60cbed4362dff0d
+ b6fe4565b9518b83ef4f91bb47ce29620ca828bd32cb7e408f0062e9930ba190
+ 25aa4ce346d03a6dcd68dd8b4010bcb74e54e62c90c573f394c46eae99aba32d
+ d452f284b73e6d76dd36758a0c8684b1d5be31f92b89d07fd5822175732206fc
+ 26afc1baea8a989337eeb52b6e72a039780ce45c3edfcc9c5b9d112feeb173c2
+ ed646292ffc8188ef8ea4d1e0e0150fb15a5c2e12ad9b8fc191ae7a8a7f3c4b9
+ 3354b9ac3fae1ff6755cb6db53683adb661634f67557942dea4facebec0fee4b
+ 45e46c0661abb7180e7b9c281db115305d49ca1709ab8242adf09666d2173c65
+ 6f109e41dd4a3c848907eb83d5a42ea98b3769495597450cf6d153507b166f0f
+ b8aa498d22c9bbaf482329839bc5620c46be275a19a812e9a22a2b07529a642a
+ 67914ab451f3bfd2e69e5e9d2ef3858484e7074d63f204fd166ec391b54de21d
+ 7988d73a4303ca289df03316bc490e934accf371af6bc745393cf3c2c5c4f25d"
 
 # XXX: use `common/scripts/gen-wrap-distfiles.py masterdir-*/builddir/mesa-*/subprojects/*-rs.wrap` to generate
 # BEGIN GENERATED
@@ -158,7 +188,7 @@ _vulkan_drivers=" -Dvulkan-drivers="
 case "$XBPS_TARGET_MACHINE" in
 	armv5*|mips*) ;;
 	*)
-		_have_nv=yes
+		_have_nv=
 		_have_amd=yes
 		_have_hwdec=yes
 		_have_virgl=yes
@@ -251,7 +281,6 @@ fi
 
 if [ "$_have_virgl" ]; then
 	_gallium_drivers+=",virgl"
-	_vulkan_drivers+=",virtio"
 fi
 
 if [ "$_have_vmware" ]; then
@@ -289,7 +318,7 @@ configure_args+=" ${_vulkan_drivers}"
 
 if [ "$_have_vulkan" ]; then
 	_have_zink=yes
-	configure_args+=" -Dvulkan-layers=device-select,overlay,screenshot,vram-report-limit,anti-lag"
+	configure_args+=" -Dvulkan-layers=device-select,overlay,screenshot,vram-report-limit"
 	if [ "$_have_intel" ]; then
 		configure_args+=",intel-nullhw"
 	fi
