@@ -1,0 +1,28 @@
+# Template file for 'mnt-sc-dkms'
+pkgname=mnt-sc-dkms
+version=1.89
+revision=1
+archs="aarch64 aarch64-musl"
+depends="dkms zstd clang make"
+short_desc="System controller driver for MNT Pocket Reform devices"
+maintainer="Joe Albanese <joe@joe-albanese.com>"
+license="AGPL-3.0-or-later"
+homepage="https://source.mnt.re/reform/reform-tools"
+distfiles="https://source.mnt.re/reform/reform-tools/-/archive/${version}/reform-tools-${version}.tar.gz"
+checksum=d3f31279a652a1328736bf40f6a67cddb4b15debd3d66b4dd240448f3002b724
+triggers="dkms initramfs-regenerate"
+dkms_modules="mnt-sc ${version}"
+
+pre_install() {
+	cp ${FILESDIR}/dkms.conf mnt-sc
+	vsed -i mnt-sc/dkms.conf -e "s,@VERSION@,${version},"
+}
+
+do_install() {
+	vmkdir usr/src/mnt-sc-${version}
+	vcopy mnt-sc/* usr/src/mnt-sc-${version}
+}
+
+post_install() {
+	vlicense LICENSE.txt
+}

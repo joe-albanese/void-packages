@@ -1,0 +1,13 @@
+diff --git a/system-controller/mnt-sc.c b/system-controller/mnt-sc.c
+index 7bd6021..5b1b63f 100644
+--- a/system-controller/mnt-sc.c
++++ b/system-controller/mnt-sc.c
+@@ -576,7 +576,7 @@ static ssize_t show_capacity(struct device *dev, struct device_attribute *attr,
+ 	struct mntsc_driver_data *mntsc =
+ 		(struct mntsc_driver_data *)dev_get_drvdata(dev);
+ 
+-	ret = sc_cmdresp_retry(mntsc, "(0c)", buffer);
++	ssize_t ret = sc_cmdresp_retry(mntsc, "(0c)", buffer);
+ 	if (ret)
+ 		return 0;
+ 
