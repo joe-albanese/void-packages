@@ -6,23 +6,17 @@ archs="aarch64 aarch64-musl"
 depends="dkms zstd clang make"
 short_desc="System controller driver for MNT Pocket Reform devices"
 maintainer="Joe Albanese <joe@joe-albanese.com>"
-license="AGPL-3.0-or-later"
+license="GPL-2.0-only"
 homepage="https://source.mnt.re/reform/reform-tools"
 distfiles="https://source.mnt.re/reform/reform-tools/-/archive/${version}/reform-tools-${version}.tar.gz"
-checksum=d3f31279a652a1328736bf40f6a67cddb4b15debd3d66b4dd240448f3002b724
+checksum=500a8953cc0b53907d77afd84c29d83b3c55fcf9b765956796797cdeb7221672
 triggers="dkms initramfs-regenerate"
 dkms_modules="mnt-sc ${version}"
 
-pre_install() {
-	cp ${FILESDIR}/dkms.conf mnt-sc
-	vsed -i mnt-sc/dkms.conf -e "s,@VERSION@,${version},"
-}
-
 do_install() {
-	vmkdir usr/src/mnt-sc-${version}
-	vcopy mnt-sc/* usr/src/mnt-sc-${version}
-}
-
-post_install() {
-	vlicense LICENSE.txt
+	local dkmsdir="usr/src/mnt-sc-${version}"
+	vinstall "${FILESDIR}/dkms.conf" 644 "${dkmsdir}"
+	vsed -i -e "s,@VERSION@,${version},g" "${DESTDIR}/${dkmsdir}/dkms.conf"
+	vinstall system-controller/Makefile 644 "${dkmsdir}"
+	vinstall system-controller/mnt-sc.c 644 "${dkmsdir}"
 }

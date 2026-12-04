@@ -1,0 +1,24 @@
+Use a separate response buffer for each firmware query and bound the sysfs output.
+
+--- a/system-controller/mnt-sc.c
++++ b/system-controller/mnt-sc.c
+@@ -558,14 +558,16 @@
+ 	ret = sc_cmdresp_retry(mntsc, "(0f)", str1);
+ 	if (ret)
+ 		return 0;
+-	ret = sc_cmdresp_retry(mntsc, "(1f)", str1);
++	ret = sc_cmdresp_retry(mntsc, "(1f)", str2);
+ 	if (ret)
+ 		return 0;
+-	ret = sc_cmdresp_retry(mntsc, "(2f)", str1);
++	ret = sc_cmdresp_retry(mntsc, "(2f)", str3);
+ 	if (ret)
+ 		return 0;
+ 
+-	return snprintf(buf, PAGE_SIZE, "%s %s %s\n", str1, str2, str3);
++	return sysfs_emit(buf, "%.*s %.*s %.*s\n",
++			  MNTSC_RES_SZ - 1, str1, MNTSC_RES_SZ - 1, str2,
++			  MNTSC_RES_SZ - 1, str3);
+ }
+ 
+ static ssize_t show_capacity(struct device *dev, struct device_attribute *attr,
