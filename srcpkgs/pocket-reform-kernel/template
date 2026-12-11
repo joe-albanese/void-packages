@@ -1,7 +1,7 @@
 # Template file for 'pocket-reform-kernel'
 pkgname=pocket-reform-kernel
 version=7.3.3
-revision=1
+revision=3
 short_desc="Linux kernel and modules (${version%.*} series)"
 maintainer="Joe Albanese <joe@joe-albanese.com>"
 license="GPL-2.0-only"
@@ -19,8 +19,9 @@ esac
 
 # MNT's 7.1 i.MX8MP Pocket Reform patches also apply to Linux 7.3.3.
 _mnt_commit=39964cf77f5564da62bca8668870bdd3fd126117
+_mnt_linux="reform-debian-packages-${_mnt_commit}/linux"
 _mnt_archive="reform-debian-packages-${_mnt_commit}.tar.gz"
-_mnt_patchdir="reform-debian-packages-${_mnt_commit}/linux/patches7.1/imx8mp-mnt-pocket-reform"
+_mnt_patchdir="${_mnt_linux}/patches7.1/imx8mp-mnt-pocket-reform"
 distfiles+=" https://source.mnt.re/reform/reform-debian-packages/-/archive/${_mnt_commit}/${_mnt_archive}"
 skip_extraction+=" ${_mnt_archive}"
 checksum="87363c24f10e06321eb362765521094e94471f6bff8bce2d6b3e40f39f004953
@@ -89,7 +90,9 @@ pre_patch() {
 		done
 	done
 
-	cp "${FILESDIR}"/*.dts arch/arm64/boot/dts/freescale/
+	tar -xzf "${XBPS_SRCDISTDIR}/${pkgname}-${version}/${_mnt_archive}" \
+		-C arch/arm64/boot/dts/freescale --strip-components=2 \
+		"${_mnt_linux}/imx8mp-mnt-pocket-reform.dts"
 	sed -i '/imx8mq-mnt-reform2.dtb/a dtb-$(CONFIG_ARCH_MXC) += imx8mp-mnt-pocket-reform.dtb' arch/arm64/boot/dts/freescale/Makefile
 }
 
@@ -246,11 +249,16 @@ do_install() {
 	cp -a security/selinux/include ${hdrdest}/security/selinux
 	mkdir -p ${hdrdest}/tools/include
 	cp -a tools/include/tools ${hdrdest}/tools/include
+	# scripts/sign-file uses the tools copy of linux/module_signature.h.
+	cp -a tools/include/uapi ${hdrdest}/tools/include
+	install -Dm644 tools/arch/x86/include/uapi/asm/bitsperlong.h \
+		"${hdrdest}/tools/arch/x86/include/uapi/asm/bitsperlong.h"
 	if [ -d "arch/${arch}/tools" ]; then
 		cp -a "arch/${arch}/tools" "${hdrdest}/arch/${arch}"
 	fi
 	cp -a kernel/time/timeconst.bc "${hdrdest}/kernel/time"
 	cp -a kernel/bounds.c "${hdrdest}/kernel"
+	install -Dm644 kernel/sched/rq-offsets.s "${hdrdest}/kernel/sched/rq-offsets.s"
 	mkdir -p "${hdrdest}/arch/x86/entry/syscalls"
 	cp -a arch/x86/entry/syscalls/syscall_32.tbl "${hdrdest}/arch/x86/entry/syscalls"
 
@@ -347,6 +355,9 @@ pocket-reform-kernel-headers_package() {
 	nostrip=yes
 	noshlibprovides=yes
 	short_desc+=" - source headers for 3rd party modules"
+	if [ "$CROSS_BUILD" ]; then
+		depends="openssl-devel" # for rebuilding scripts/sign-file
+	fi
 	pkg_install() {
 		vmove usr/src
 		vmove usr/lib/modules/${_kernver}/build

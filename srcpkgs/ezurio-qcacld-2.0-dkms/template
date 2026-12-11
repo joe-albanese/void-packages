@@ -1,7 +1,7 @@
 # Template file for 'ezurio-qcacld-2.0-dkms'
 pkgname=ezurio-qcacld-2.0-dkms
 version=1.0.0
-revision=1
+revision=2
 archs="aarch64 aarch64-musl"
 short_desc="Firmware files for the MNT Pocket Reform with imx8mp wifi"
 maintainer="Joe Albanese <joe@joe-albanese.com>"
@@ -10,13 +10,27 @@ depends="dkms zstd gcc make"
 dkms_modules="ezurio-qcacld-2.0 ${version}"
 #make_use_env=yes
 triggers="dkms initramfs-regenerate"
-distfiles="https://salsa.debian.org/debian/ezurio-qcacld-2.0-dkms/-/archive/debian/0.0_git20240408.aa96a9f+dfsg-8/ezurio-qcacld-2.0-dkms-debian-0.0_git20240408.aa96a9f+dfsg-8.tar.gz"
-checksum=c1624309f06256ba916fb733f8924b130d60dcbe4930d472523eb62e3157b56b
+_debian_source="${pkgname}_0.0~git20240408.aa96a9f+dfsg"
+_debian_archive="${_debian_source}-12.debian.tar.xz"
+_debian_pool="https://ftp.debian.org/debian/pool/main/e/${pkgname}"
+distfiles="${_debian_pool}/${_debian_source}.orig.tar.xz
+ ${_debian_pool}/${_debian_archive}"
+skip_extraction="${_debian_archive}"
+checksum="dd0f4705e56248424ceedeccf0ddafeb8592993470ebff1f7397347a2dbe68a9
+ e48e9d0236b5f1e1219669aac9bb7836f5318ea8b42067d0bbfdb91a7aedf6c9"
 homepage="https://packages.debian.org/sid/ezurio-qcacld-2.0-dkms"
 license="nonfree"
 
 post_extract() {
-	cat debian/patches/* | patch -sNp1 -F0
+	local debian_patch
+
+	vsrcextract --no-strip-components "${_debian_archive}"
+	while IFS= read -r debian_patch; do
+		case "${debian_patch}" in
+			''|'#'*) continue ;;
+		esac
+		patch -Np1 -F0 < "debian/patches/${debian_patch}" || return 1
+	done < debian/patches/series
 }
 
 post_patch() {

@@ -1,7 +1,7 @@
 # Template file for 'mnt-sc-dkms'
 pkgname=mnt-sc-dkms
 version=1.89
-revision=1
+revision=2
 archs="aarch64 aarch64-musl"
 depends="dkms zstd clang make"
 short_desc="System controller driver for MNT Pocket Reform devices"
@@ -19,4 +19,5 @@ do_install() {
 	vsed -i -e "s,@VERSION@,${version},g" "${DESTDIR}/${dkmsdir}/dkms.conf"
 	vinstall system-controller/Makefile 644 "${dkmsdir}"
 	vinstall system-controller/mnt-sc.c 644 "${dkmsdir}"
+	vinstall "${FILESDIR}/dracut.conf" 644 usr/lib/dracut/dracut.conf.d 30-mnt-sc.conf
 }
